@@ -8,11 +8,12 @@
 
 "use strict";
 
-const CACHE = "gcca-v4";
+const CACHE = "gcca-v5";
 
+// "/" only, never "/index.html": since 2026-11-27 /index.html 301s to /, and a cached redirect cannot be
+// served for a navigation (Chromium refuses it), which would break the offline fallback below.
 const PRECACHE = [
   "/",
-  "/index.html",
   "/style.css",
   "/app.js",
   "/favicon.svg",
@@ -50,7 +51,7 @@ async function networkFirst(request) {
     if (fresh && fresh.ok) cache.put(request, fresh.clone());
     return fresh;
   } catch (err) {
-    const cached = await cache.match(request) || await cache.match("/index.html");
+    const cached = await cache.match(request) || await cache.match("/");
     if (cached) return cached;
     throw err;
   }

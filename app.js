@@ -119,31 +119,53 @@
 
   const codesEl = document.getElementById("codes");
 
+  // The eight panels are already in the HTML, so crawlers and no-JS visitors can read what is issued and
+  // the layout is settled before any code arrives. They are reused here and wired once; they are only built
+  // from scratch if the page and generateCodes() ever disagree on how many there are.
+  function makePanel() {
+    const panel = document.createElement("button");
+    panel.type = "button";
+    panel.className = "panel";
+    for (const cls of ["panel-label", "panel-value", "panel-note"]) {
+      const span = document.createElement("span");
+      span.className = cls;
+      panel.append(span);
+    }
+    codesEl.append(panel);
+    return panel;
+  }
+
+  // An invisible copy of a value, holding the panel at its final size until the value is typed over it.
+  function ghostOf(text) {
+    const ghost = document.createElement("span");
+    ghost.className = "ghost";
+    ghost.textContent = text;
+    return ghost;
+  }
+
   function buildPanels(codes) {
-    codesEl.textContent = "";
-    return codes.map((code) => {
-      const panel = document.createElement("button");
-      panel.type = "button";
-      panel.className = "panel";
+    let panels = Array.from(codesEl.querySelectorAll(".panel"));
+    if (panels.length !== codes.length) {
+      codesEl.textContent = "";
+      panels = codes.map(() => makePanel());
+    }
+    return codes.map((code, i) => {
+      const panel = panels[i];
+      const value = panel.querySelector(".panel-value");
+      const note = panel.querySelector(".panel-note");
+      panel.querySelector(".panel-label").textContent = code.label;
+      note.textContent = code.note;
+      value.textContent = "";
+      value.append(ghostOf(code.value));
       panel.title = "Copy to clipboard";
 
-      const label = document.createElement("span");
-      label.className = "panel-label";
-      label.textContent = code.label;
-
-      const value = document.createElement("span");
-      value.className = "panel-value";
-
-      const note = document.createElement("span");
-      note.className = "panel-note";
-      note.textContent = code.note;
-
-      panel.append(label, value, note);
-      codesEl.append(panel);
-
-      // Click anywhere on the panel to copy the code (strip decorative quotes).
-      const copyText = code.value.replace(/[“”]/g, "");
-      panel.addEventListener("click", () => copyCode(panel, value, note, code.note, copyText));
+      // Click anywhere on the panel to copy the code (strip decorative quotes). Wired once: the handler
+      // reads the panel's current code, so the midnight rotation needs no new listener.
+      panel._code = { text: code.value.replace(/[“”]/g, ""), note: code.note };
+      if (!panel._wired) {
+        panel._wired = true;
+        panel.addEventListener("click", () => copyCode(panel, value, note, panel._code.note, panel._code.text));
+      }
 
       return { el: value, text: code.value };
     });
@@ -210,19 +232,25 @@
     sel.addRange(range);
   }
 
+  // Types the value over its invisible copy (see ghostOf), so nothing moves while it is typed: the typed
+  // part grows as the copy shrinks, and the cursor (positioned absolutely) sits over the untyped part.
   function typeInto(el, text, speed) {
     return new Promise((resolve) => {
+      const typed = document.createTextNode("");
       const cursor = document.createElement("span");
       cursor.className = "cursor";
       cursor.textContent = "▌";
-      const textNode = document.createTextNode("");
-      el.append(textNode, cursor);
+      const ghost = ghostOf(text);
+      el.textContent = "";
+      el.append(typed, cursor, ghost);
       let i = 0;
       const timer = setInterval(() => {
-        textNode.textContent = text.slice(0, ++i);
+        i++;
+        typed.textContent = text.slice(0, i);
+        ghost.textContent = text.slice(i);
         if (i >= text.length) {
           clearInterval(timer);
-          cursor.remove();
+          el.textContent = text;
           resolve();
         }
       }, speed);

@@ -77,7 +77,8 @@ body {
 /* ---- header ---- */
 header { text-align: center; max-width: 68rem; margin: 0 auto; }
 
-.banner {
+/* the TOP SECRET classification line: not called .banner, which ad-blocker cosmetic lists hide */
+.classbar {
   background: var(--red);
   color: #000;
   text-shadow: none;
@@ -230,7 +231,10 @@ main:focus { outline: none; }
   user-select: text;
 }
 
-.panel-value .cursor { animation: blink 0.8s steps(2, start) infinite; }
+/* While a value is typed (app.js typeInto), the untyped rest sits there invisibly so the panel keeps its
+   final size, and the cursor is taken out of the flow so it cannot re-wrap the line. */
+.panel-value .ghost { visibility: hidden; }
+.panel-value .cursor { position: absolute; animation: blink 0.8s steps(2, start) infinite; }
 
 /* off-screen buffer for the legacy copy fallback (app.js legacyCopy); 16px stops iOS zooming */
 .copy-buffer {
@@ -316,6 +320,19 @@ footer {
 }
 
 footer p { margin: 0.3rem 0; }
+/* links in the terminal green, not the browser default blue (2.3:1 on this background) */
+footer a { color: var(--green-dim); }
+/* ---- 404 page ---- */
+.notfound { text-align: center; padding: 2rem 0 1rem; }
+.notfound h1 { margin-bottom: 1rem; }
+.notfound p { color: var(--green-dim); margin: 0 0 1.2rem; }
+.notfound a {
+  display: inline-block;
+  padding: 0.35rem 0.6rem;
+  color: var(--amber);
+  text-shadow: 0 0 8px rgba(255, 176, 0, 0.45);
+  letter-spacing: 0.1em;
+}
 
 /* ---- accessibility fallbacks ---- */
 @media (prefers-reduced-motion: reduce) {
