@@ -8,7 +8,7 @@
 
 "use strict";
 
-const CACHE = "gcca-v6";
+const CACHE = "gcca-v7";
 
 // "/" only, never "/index.html": since 2026-11-27 /index.html 301s to /, and a cached redirect cannot be
 // served for a navigation (Chromium refuses it), which would break the offline fallback below.
